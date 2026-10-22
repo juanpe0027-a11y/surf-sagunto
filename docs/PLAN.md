@@ -12,7 +12,7 @@ Antes de empezar una fase se descompone en tareas pequeñas (se apuntan aquí mi
 **Siguiente, por orden:**
 
 1. ~~Fase 6.1 — Que publicar no rompa el juego a nadie~~ ✅ (mapa de módulos, 22-10-2026)
-2. **Fase 7 — Personajes realistas**: que cada surfista se reconozca en sus fotos (ahora parecen hechos de bolas). En marcha: modelos en Blender, para validarlos antes de aplicarlos.
+2. **Fase 7 — Personajes realistas**: que cada surfista se reconozca en sus fotos (ahora parecen hechos de bolas). **En marcha** en la rama local `personajes-realistas`: ver [herramientas/blender/LEEME.md](../herramientas/blender/LEEME.md).
 3. **El 29-10-2026**: cerrar las rutas antiguas de Firebase (fase 1, paso 3 de [FIREBASE.md](FIREBASE.md)).
 4. **Medidas reales** (las hace Juanpe): fps en su móvil y consumo en la consola de Firebase.
 5. **Siempre**: revisar los cambios que Juanpe suba a `main` (fase 6.4).
@@ -100,7 +100,9 @@ Lo que más se nota al jugar: los surfistas parecen hechos de bolas. El cuerpo e
 
 **Lo principal: que cada surfista se reconozca al compararlo con sus fotos** (`img/personajes/<id>/foto.jpg` y `cara.jpg`). Objetivo realista: nivel de un buen juego de móvil (cuerpo humano con piel y neopreno, cabeza con forma de cabeza y la cara de cada uno), no fotorrealismo de consola. **Un cuerpo común para todos** y lo propio de cada personaje en colores, texturas y piezas pequeñas.
 
-- [ ] **7.0 Decidir** (Juanpe y nosotros): estilo (semirrealista o más «dibujo»), con 2–3 referencias; y **quién hace los modelos**: instalar Blender (gratis) en el ordenador de desarrollo para que Claude pueda generar parte por línea de comandos, o que alguien los haga a mano
+> **▶ En marcha (22-10-2026), en la rama local `personajes-realistas` (sin subir).** Dónde está, qué hay instalado y cómo seguir: **[herramientas/blender/LEEME.md](../herramientas/blender/LEEME.md)**. Hecho: Blender 5.2 + MPFB + paquete de MakeHuman instalados; `herramientas/blender/personaje.py` monta un personaje (cuerpo ligero con esqueleto `mixamo`, piel teñida, neopreno por zonas, barba, cara de la foto, gafas/gorra/casco) y lo exporta a `.glb`; probado con Bruno, Gallu y Froskin. Falta: pulir, generar los 15, visor para validarlos en el móvil y, solo cuando lo validen, aplicarlo al juego.
+
+- [x] **7.0 Decidir**: estilo realista (cuerpo de MakeHuman) y que se reconozcan por sus fotos; Blender instalado en el ordenador de desarrollo; se validan con un visor antes de aplicarlos
 - [ ] **7.1 Cuerpo nuevo**: una base humana realista de licencia libre (MPFB/MakeHuman para Blender) con el esqueleto de nombres `mixamorig…` que ya usa `surfista/cuerpo.js`, así el código que lo mueve sirve tal cual. Presupuesto: ~10–15 mil triángulos y ≤ 3 MB. Neopreno por zonas (como ahora) o con textura
 - [ ] **7.2 Cabeza**: una cabeza humana 3D común (dentro del cuerpo o aparte) con la foto `cara.jpg` proyectada, en lugar de la esfera de `surfista/muneco.js`. Probar primero con 2–3 personajes
 - [ ] **7.3 Pelo, barba, gorra, gafas y casco**: piezas pequeñas (`.glb`) por estilo (`fade`, `curly`, `long`, `bald`…) en vez de esferas
