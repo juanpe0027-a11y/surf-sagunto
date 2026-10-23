@@ -2,3 +2,6 @@
 *-debug.log
 .firebase/
 __pycache__/
+
+# herramientas de Blender: Python y modelos de IA (preparar.py), ~1 GB
+herramientas/blender/.ia/

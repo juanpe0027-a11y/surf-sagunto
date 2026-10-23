@@ -1,65 +1,116 @@
-# Personajes realistas en Blender (fase 7 del plan) — dónde está y cómo seguir
+# Personajes realistas en Blender (fase 7 del plan): cómo se hacen
 
-**Para la próxima sesión, que empieza sin contexto: lee esto entero antes de tocar nada.**
+**Para la próxima sesión, que empieza sin contexto: lee esto entero antes de tocar nada.** Para hacer o rehacer un personaje
+hay una skill con los pasos: `.claude/skills/personaje-3d/SKILL.md`.
 
-## Qué pidió el usuario (22-10-2026)
+## Qué pidió el usuario
 
-- Los personajes del juego parecen hechos de bolas. Hay que hacerlos realistas **y que cada uno se reconozca al compararlo con sus fotos** (`img/personajes/<id>/foto.jpg` y `cara.jpg`).
-- Hacerlos en **Blender**, teniendo en cuenta que el juego tiene que ir bien **en el navegador del móvil**.
-- **No aplicarlos al juego todavía.** Cuando estén, decirle al usuario **cómo verlos** para validarlos (él y Juanpe) antes de aplicarlos.
-- Al cerrar esta sesión pidió dejarlo **todo en local**: la rama `personajes-realistas` **no está subida a GitHub**. No la subas ni la unas a `main` sin que el usuario lo pida.
+- (22-10-2026) Los personajes del juego parecen hechos de bolas. Hay que hacerlos realistas **y que cada uno se reconozca al
+  compararlo con sus fotos** (`img/personajes/<id>/foto.jpg`), en **Blender**, y que el juego siga yendo bien **en el móvil**.
+- **No aplicarlos al juego todavía.** Primero los validan él y Juanpe.
+- La rama `personajes-realistas` está **solo en local**: no la subas ni la unas a `main` sin que el usuario lo pida.
+- (23-10-2026) **Descartó la primera versión**: la foto pegada de frente en una cabeza genérica salía oscura, borrosa e
+  irreconocible. Lo más importante para reconocer a alguien es **la cara y el pelo**. El proceso de abajo (la «v2») sí
+  le gustó, probado con Bruno: «ahora sí, perfecto».
+
+## Uso
+
+```
+python herramientas/blender/preparar.py                 # una vez: Python con MediaPipe + modelos de IA en .ia/ (~1 GB, no va a git)
+python herramientas/blender/hacer_personaje.py bruno    # o varios ids, o «todos»; --abrir lo abre en Blender al acabar
+```
+
+Cada personaje tarda ~25 s y queda en `C:\Users\leodi\Documents\SurfSagunto-personajes\<id>\` (otra carpeta con `--salida=`):
+`<id>.glb` (~2,5 MB, ~6.300 triángulos), `comparar.png` (la foto al lado del modelo desde varios ángulos), una foto por ángulo
+y `foto/` con el análisis de la foto. Para mirarlo en Blender: `blender --python herramientas/blender/abrir.py -- <archivo.glb>`.
 
 ## Qué hay instalado en este ordenador
 
-- **Blender 5.2.3 LTS**: `C:\Program Files\Blender Foundation\Blender 5.2\blender.exe` (el que se usa). También quedó instalado Blender 4.5 LTS; no se usa.
-- **MPFB** (MakeHuman para Blender, licencia libre) como extensión de Blender 5.2. Si faltara: `blender -b --online-mode -c extension sync` y `blender -b --online-mode -c extension install mpfb --enable`.
-- **Paquete de MakeHuman `makehuman_system_assets`** (CC0: pieles, ojos, cejas, peinados, cuerpos ligeros) descomprimido en
-  `C:\Users\leodi\AppData\Roaming\Blender Foundation\Blender\5.2\extensions\.user\blender_org\mpfb\data\`
-  (carpetas `skins`, `hair`, `eyes`, `eyebrows`, `proxymeshes`…). Si faltara, descargarlo del espejo rápido (el `files2` va a 45 KB/s):
-  `curl -L -o makehuman_system_assets_cc0.zip https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip` y descomprimirlo en esa carpeta.
+- **Blender 5.2.3 LTS**: `C:\Program Files\Blender Foundation\Blender 5.2\blender.exe` (otra ruta: variable `BLENDER`).
+- **MPFB** (MakeHuman para Blender, licencia libre) como extensión de Blender 5.2. Si faltara:
+  `blender -b --online-mode -c extension sync` y `blender -b --online-mode -c extension install mpfb --enable`.
+- **Paquete de MakeHuman `makehuman_system_assets`** (CC0: pieles, ojos, cuerpos ligeros) descomprimido en
+  `C:\Users\leodi\AppData\Roaming\Blender Foundation\Blender\5.2\extensions\.user\blender_org\mpfb\data\`. Si faltara:
+  `curl -L -o makehuman_system_assets_cc0.zip https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip`
+  y descomprimirlo en esa carpeta.
+- **`herramientas/blender/.ia/`** (lo crea `preparar.py`): un Python aparte con MediaPipe y onnxruntime, y los modelos
+  `face_landmarker.task` y `selfie_multiclass.tflite` (MediaPipe, Google, Apache 2.0) y `gfpgan_1.4.onnx` (GFPGAN, Apache 2.0).
+  Todo gratis y en local: no se usa ningún servicio en línea.
 
 ## Archivos (en esta carpeta)
 
 | Archivo | Qué hace |
 |---|---|
-| `fichas.mjs` | Saca las fichas de `js/datos/personajes.js` (colores de piel, pelo, neopreno…) como JSON |
-| `disenos.py` | Lo que no está en la ficha y sale de mirar las fotos: complexión, piel base, peinado, barba, y dónde están los ojos en `cara.jpg` (si está de frente) |
-| `personaje.py` | Monta un personaje y lo exporta a `.glb` (y hace fotos con `--fotos`) |
-| `comparar.py` | Junta en una imagen la foto real y las fotos del modelo, para revisar |
+| `hacer_personaje.py` | El lanzador: fichas → analizar la foto → Blender → hoja para comparar |
+| `fichas.mjs` | Saca las fichas de `js/datos/personajes.js` (colores del neopreno…) como JSON |
+| `disenos.py` | Lo que no está en la ficha ni sale de la foto: complexión, piel base de MakeHuman y, si hace falta, qué foto usar |
+| `foto_cara.py` | Analiza la foto (con el Python de `.ia`): restaura la cara, saca sus 478 puntos y separa pelo/piel/ropa/gafas |
+| `personaje.py` | Monta el personaje en Blender y lo exporta a `.glb` (y hace fotos con `--fotos`) |
+| `abrir.py` | Abre un `.glb` en Blender listo para mirarlo |
+| `preparar.py` | Prepara `.ia/` y comprueba Blender y MPFB |
 
-Uso (desde la raíz del repo):
+## Cómo funciona
 
-```
-node herramientas/blender/fichas.mjs > <carpeta>/fichas.json
-"C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" -b --python herramientas/blender/personaje.py -- bruno <carpeta>/fichas.json <carpeta> --fotos
-python herramientas/blender/comparar.py <carpeta> bruno        → <carpeta>/bruno-comparar.png
-```
+1. **`foto_cara.py foto`**:
+   - Amplía la foto y busca la cara con **MediaPipe** (478 puntos con profundidad).
+   - La alinea y la **restaura con GFPGAN**: de una cara de ~150 px sale una nítida de 512 que sigue siendo él.
+   - La pega en un recorte de 1024 (`cara.png`) y vuelve a sacar los puntos (`puntos.json`).
+   - **Segmenta** cada píxel en fondo, pelo, piel, cara, ropa u «otros», que suelen ser gafas (`zonas.png`).
+2. **`personaje.py`**:
+   1. **MPFB** crea el humano con la complexión de `disenos.py`, el **cuerpo ligero** `male1591`/`female1605` (el completo
+      tiene 27.000 triángulos, demasiado para 12 surfistas en un móvil), ojos y el esqueleto **`mixamo`** (huesos
+      `mixamorig:…`, como el cuerpo actual del juego). Sin pelo ni cejas de MakeHuman: salen de la foto.
+   2. **Divide la cabeza** (de la barbilla para arriba) para tener más polígonos.
+   3. **Forma de la cara:**
+      - Fotografía el modelo de frente y MediaPipe encuentra en él los mismos 478 puntos.
+      - Coloca la foto sobre el modelo (escala, giro y traslado: `umeyama`).
+      - Mueve la cabeza suavemente para que cada punto quede donde está en la foto (`campo`).
+   4. **Pelo:**
+      - Donde la foto lo ve de frente, es el de la foto.
+      - Donde no (coronilla, lados, nuca), se pinta con su color real (`pelo_oculto`, para **pelo corto**).
+      - El cuero cabelludo se abulta hasta donde llega el pelo en la foto.
+   5. **Hornea** (Cycles) en imágenes de 2048×2048, sobre el UV del cuerpo: posición, orientación y zona de cada punto.
+   6. **Pinta la textura** con numpy:
+      - La piel de MakeHuman, teñida al **tono de la piel de la foto**.
+      - El neopreno por zonas con los colores de la ficha, con el cuello cortado a una altura fija.
+      - Lo que la foto no ve: pelo y **barba** del color de la foto. La barba baja bajo la mandíbula y acaba en una línea
+        natural de la barbilla a la oreja.
+      - Encima, **la foto**, allí donde mira a la cámara de la foto: solo pelo, cara y gafas, nunca la ropa ni el fondo.
+   7. **Gafas de sol:** si la foto las tiene, se quedan pintadas (las 3D quedaban como manchas) y los ojos 3D, que asoman,
+      se tiñen del color de los cristales.
+   8. **Exporta** a `.glb` el esqueleto, el cuerpo y los ojos, y hace las fotos para revisarlo.
 
-Cada personaje tarda ~17 s. Salen `<id>.glb` (~1–1,7 MB, 3.500–7.600 triángulos), `<id>-cuerpo.png` y `<id>-cara.png`.
+## Estado (23-10-2026)
 
-## Cómo funciona `personaje.py`
+- **Bruno: validado** por el usuario.
+- Los otros 14: **sin hacer todavía**. Siguiente paso acordado: probar con alguien de **melena** (Froskin) antes de hacer los 15.
 
-1. **MPFB** crea el humano con la complexión de `disenos.py`, el **cuerpo ligero** `male1591` / `female1605` (~3.000 triángulos; el completo tiene 27.000, demasiado para 12 surfistas en un móvil), ojos, cejas, peinado del paquete y el esqueleto **`mixamo`**: sus huesos se llaman `mixamorig:Hips`… igual que el cuerpo actual, así que `js/surfista/cuerpo.js` (que orienta cada hueso hacia los puntos de la postura) debería servir casi tal cual.
-2. **Hornea** (Cycles) en imágenes de 1024×1024, sobre el UV del cuerpo: la posición y la orientación de cada punto, y la zona del cuerpo (como `boneCat` de `cuerpo.js`: piel, antebrazo, brazo, tronco, bañador, espinillas, pies).
-3. **Pinta la textura** con numpy: la piel de MakeHuman teñida al tono de la ficha, el neopreno por zonas con los colores de la ficha, la barba pintada (`sombra`, `perilla`, `poblada`) según la posición respecto a los ojos y, si `ojos_foto` está, **la cara de `cara.jpg` proyectada de frente** (alineando sus ojos con los del modelo).
-4. Materiales sencillos (los que entiende glTF), pelo y cejas teñidos del color de la ficha, y **accesorios** enganchados al hueso de la cabeza: gafas de sol (a quien las lleva en sus fotos: bruno, jowi, krre, xitano, juanp), gorra (`cap`) y casco (`helmet`).
-5. Exporta a `.glb` solo el esqueleto, el cuerpo ligero, ojos, cejas, pelo y accesorios.
-
-## Estado
-
-- Probado con **Bruno** (cara de la foto, gafas, barba poblada, neopreno negro con hombros azules), **Gallu** (calvo, barba, licra amarilla, bañador, aletas) y **Froskin** (rubia, melena, neopreno entero). Bruno se reconoce bien gracias a la foto; los demás, por complexión, pelo, barba y colores.
-- **Todavía no** se ha generado el resto ni se ha mirado ninguno dentro de three.js (solo en fotos de Blender).
-
-Defectos conocidos para pulir:
-- El borde del neopreno en el cuello aún sale algo borroso; el bajo del bañador de Gallu, dentado (el cuerpo ligero tiene pocos polígonos: quizá trazar esos bordes por altura, como ya se hace con el cuello, o usar un cuerpo algo más denso).
-- La barba pintada de Bruno, bajo la foto, hace un bloque oscuro bajo la barbilla.
-- La foto de la cara y la piel de alrededor no casan del todo de tono (se ve el corte en la frente y en los lados).
-- Todos los cuerpos salen bastante parecidos (delgados); revisar `musculo`/`peso` de `disenos.py` comparando con `foto.jpg`.
-- Neoprenos con dibujo (`torso: 'bruno'`, `'juanp'`, `suitStripes` de Litos) aún no se pintan: solo colores lisos.
-- Elección dudosa: Litos con `long01` (melena muy larga); JuanP y Rubén con `afro01`.
+Lo que falta o puede fallar:
+- **Melenas** (Froskin, Litos, Xitano, Alex): `pelo_oculto` está pensado para pelo corto; una melena necesita volumen de
+  verdad. Idea: un peinado de MakeHuman (`long01`, `bob01`…, se ven con MPFB) teñido del color de la foto y con la foto
+  proyectada por delante.
+- **Gorra y casco** (Xitano: `cap`; Krre y Raúl: `helmet`): la v1 los ponía como piezas sencillas enganchadas al hueso
+  de la cabeza (está en git, commit `f261f25`, `personaje.py` paso 6); aún no están en esta versión. En la foto, el
+  casco puede salir como «pelo» u «otros».
+- **Fotos que no sirven**: hace falta la cara de frente. MediaPipe no la encontrará en la de Raúl (casco) ni de perfil;
+  Akeny y JuanP no tienen `cara.jpg` (se usa `foto.jpg`). Con una foto mejor de Juanpe (o la original más grande) sale mejor.
+- **Peso**: 2,5 MB por la textura de 2048. Para el móvil: una textura aparte para la cabeza y una pequeña para el cuerpo.
+- Detalles: de lado la cara se estira un poco (una sola foto de frente); la nuca queda lisa; el borde del neopreno en el
+  cuello aún tiene algún diente; neoprenos con dibujo (`torso: 'bruno'`, `'juanp'`, `suitStripes` de Litos) aún lisos.
 
 ## Siguientes pasos
 
-1. Pulir los defectos de arriba con Bruno, Gallu y Froskin, y generar **los 15** (falta un lanzador, p. ej. `hacer-personajes.mjs`, que recorra todos los ids).
-2. **Visor para validar** (lo que pidió el usuario): una página que cargue cada `.glb` con `THREE.GLTFLoader` (de `vendor.js`), con la luz del juego, girando y en postura de surf (`stance` de `js/surfista/posturas.js` + `poseHuman` de `js/surfista/cuerpo.js`), al lado de su foto, y que funcione en el móvil. Para que el usuario y Juanpe la abran desde el móvil, lo más sencillo es publicarla en GitHub Pages bajo `herramientas/` (no toca el juego), **pero pregunta antes de subir nada**.
-3. Solo cuando lo validen, **aplicarlo al juego**: cargar el `.glb` de cada personaje en `js/surfista/cuerpo.js` y `rig.js` (hoy hay un solo cuerpo para todos y se le pinta por zonas); dejar de esconder el hueso de la cabeza (`b.Head.scale.setScalar(0.001)`) y de dibujar la cabeza de esferas de `js/surfista/muneco.js`; quitar los colores por zonas de `colorHuman`; ajustar `HUMAN.legLen` y las posturas (manos en la tabla, pala del kayak, manillar de la moto); medir fps con 11 bots (`herramientas/pruebas/fps.js`) y peso de descarga. Si un móvil no puede, dejar el muñeco actual en calidad baja.
+1. Melenas (Froskin), gorra y casco; luego **los 15** (`hacer_personaje.py todos`) y revisar cada `comparar.png`.
+2. **Visor para validar** (lo que pidió el usuario): una página que cargue cada `.glb` con `THREE.GLTFLoader` (de
+   `vendor.js`), con la luz del juego, girando y en postura de surf (`stance` de `js/surfista/posturas.js` + `poseHuman`
+   de `js/surfista/cuerpo.js`), al lado de su foto, y que funcione en el móvil. Para que lo abran desde el móvil, lo más
+   sencillo es publicarla en GitHub Pages bajo `herramientas/` (no toca el juego), **pero pregunta antes de subir nada**.
+3. Solo cuando lo validen, **aplicarlo al juego**:
+   - Cargar el `.glb` de cada personaje en `js/surfista/cuerpo.js` y `rig.js` (hoy hay un solo cuerpo para todos y se le
+     pinta por zonas).
+   - Dejar de esconder el hueso de la cabeza (`b.Head.scale.setScalar(0.001)`) y de dibujar la cabeza de esferas de
+     `js/surfista/muneco.js`.
+   - Quitar los colores por zonas de `colorHuman`.
+   - Ajustar `HUMAN.legLen` y las posturas: manos en la tabla, pala del kayak, manillar de la moto.
+   - Medir fps con 11 bots (`herramientas/pruebas/fps.js`) y el peso de descarga. Si un móvil no puede, dejar el muñeco
+     actual en calidad baja.
