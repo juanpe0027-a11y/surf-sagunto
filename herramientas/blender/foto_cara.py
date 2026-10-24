@@ -24,6 +24,19 @@ def cinco(L):                                      # ojos, nariz y comisuras: lo
     return np.array([L[[33, 133]].mean(0)[:2], L[[362, 263]].mean(0)[:2], L[1][:2], L[61][:2], L[291][:2]])
 FFHQ = np.array([[192.98, 239.95], [318.90, 240.19], [256.63, 314.02], [201.26, 371.41], [313.09, 371.15]])
 
+def buscar(puntos, img):                           # MediaPipe busca caras grandes (de selfi): si no la ve, prueba por trozos ampliados
+    L = puntos(img)
+    if L is not None: return L
+    H, W = img.shape[:2]
+    for f in (0.6, 0.45, 0.33, 0.25):
+        h, w = int(H * f), int(W * f)
+        for y0 in range(0, H - h + 1, max(1, h // 3)):
+            for x0 in range(0, W - w + 1, max(1, w // 3)):
+                L = puntos(cv2.resize(img[y0:y0 + h, x0:x0 + w], (int(w / f), int(h / f)), interpolation=cv2.INTER_CUBIC))
+                if L is not None:
+                    L[:, :2] = L[:, :2] * f + [x0, y0]; L[:, 2] *= f
+                    return L
+
 def foto(ruta, sal):
     import mediapipe as mp, onnxruntime as ort
     from mediapipe.tasks.python import vision, BaseOptions
@@ -31,7 +44,7 @@ def foto(ruta, sal):
     os.makedirs(sal, exist_ok=True)
     img = cv2.cvtColor(cv2.imread(ruta), cv2.COLOR_BGR2RGB)
     img = cv2.resize(img, None, fx=1024 / max(img.shape[:2]) * 2, fy=1024 / max(img.shape[:2]) * 2, interpolation=cv2.INTER_CUBIC)
-    L = puntos(img)
+    L = buscar(puntos, img)
     if L is None: sys.exit(f'MediaPipe no encuentra una cara en {ruta}: hace falta una foto con la cara de frente')
     # La cara a 512 como la espera GFPGAN (con algo más de margen que FFHQ para que entren frente y orejas)...
     A, _ = cv2.estimateAffinePartial2D(cinco(L), (FFHQ - 256) * 0.8 + 256)

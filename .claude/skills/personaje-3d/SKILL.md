@@ -51,7 +51,9 @@ de la foto. Esta skill son los pasos para hacerlo y revisarlo.
 
 | Síntoma | Causa probable | Qué hacer |
 |---|---|---|
-| «MediaPipe no encuentra una cara» | La foto no tiene la cara de frente (perfil, casco, muy pequeña) | Prueba con la otra foto (`foto: 'cara.jpg'` en `disenos.py`); si no, pide una foto de frente a Juanpe (le vale la original del móvil, sin recortar) |
+| «MediaPipe no encuentra una cara» | La foto no tiene la cara de frente (de espaldas, de perfil, borrosa). Las caras pequeñas ya se buscan por trozos (`buscar` en `foto_cara.py`) | `cara.jpg` es un recorte de `foto.jpg` y no ayuda: pide una foto de frente a Juanpe (le vale la original del móvil, sin recortar) y ponla en `img/personajes/<id>/` o indícala con `foto:` en `disenos.py` |
+| La cara sale rota aunque la «encuentra» | Foto de perfil o tapada (Raúl, con casco) | Igual: hace falta otra foto |
+| Piel de un color raro | Foto con dominante de color o a contraluz (Froskin, Blanco, Rubén); `PIEL_F` sale de la piel de la cara de la foto | Mejor foto; o corregir el color de la foto antes de analizarla |
 | Cara deformada o desplazada | Pocos puntos encontrados en el modelo (`CARA puntos` muy por debajo de 468) o foto muy girada | Mira `<id>-mpfb-frente.png`; con una foto más de frente se arregla |
 | Pelo de la ropa o del fondo en la cabeza | La segmentación se ha equivocado | Mira `foto/zonas.png` (1 = pelo, 3 = cara, 5 = gafas); en `personaje.py`, la foto solo se usa en las zonas `[1, 3, 5]` (`vale`) |
 | Calvo pintado de pelo, o pelo cortado | `pelo_oculto` (zonas de coronilla, lados y nuca) | Ajusta sus alturas (`dz`) en `personaje.py`; si `PELO_F` es `None`, la foto no tiene pelo y se trata como calvo |

@@ -80,10 +80,21 @@ y `foto/` con el análisis de la foto. Para mirarlo en Blender: `blender --pytho
       se tiñen del color de los cristales.
    8. **Exporta** a `.glb` el esqueleto, el cuerpo y los ojos, y hace las fotos para revisarlo.
 
-## Estado (23-10-2026)
+## Estado (24-10-2026)
 
-- **Bruno: validado** por el usuario.
-- Los otros 14: **sin hacer todavía**. Siguiente paso acordado: probar con alguien de **melena** (Froskin) antes de hacer los 15.
+Generados los 15 (`hacer_personaje.py todos`); hoja con todos en `Documents\SurfSagunto-personajes\todos.png`.
+El usuario los revisará y corregirá los que no hayan salido bien.
+
+| | Personajes |
+|---|---|
+| **Bien** (se les reconoce) | Bruno (validado), Jowi, José NL, Gutty, Litos |
+| **Aceptables, con defectos** | Blanco y Rubén: color raro de la foto (tono rosado/oscuro), pelo con manchas en los lados · Gallu: foto gritando y mirando arriba; la barba de relleno sale como un bloque negro · Krre y Xitano: el casco y la gorra solo existen pintados por delante (falta la pieza 3D) |
+| **Mal** | Froskin: melena sin volumen y piel gris morada (su foto está a contraluz) · Raúl: foto de perfil con casco: la cara sale rota |
+| **No salen** | Akeny (de espaldas), Alex (de perfil y lejos), JuanP (foto muy borrosa): **hace falta una foto con la cara de frente** |
+
+Arreglos del 24-10: `foto_cara.py` busca la cara por trozos ampliados si sale pequeña (recuperó a Blanco, Gutty y Gallu); el tono
+de piel sale solo de lo que la segmentación dice que es piel de la cara (antes salía rojo si un casco tapaba la frente); el pelo
+solo cuenta si está por encima de los ojos (la barba de Gallu no lo convierte en melenudo); con gorra o casco no se rompe.
 
 Lo que falta o puede fallar:
 - **Melenas** (Froskin, Litos, Xitano, Alex): `pelo_oculto` está pensado para pelo corto; una melena necesita volumen de

@@ -34,10 +34,20 @@ FOTO = cargar(os.path.join(CARA, 'cara.png'))[:, :, :3]
 ZONAS = np.rint(cargar(os.path.join(CARA, 'zonas.png'))[:, :, 0] * 255).astype(int)   # 0 fondo 1 pelo 2 piel 3 cara 4 ropa 5 otros (gafas…)
 LF = np.array(json.load(open(os.path.join(CARA, 'puntos.json'))))                    # 478 puntos de MediaPipe (x, y, profundidad) en píxeles
 TAM = FOTO.shape[0]
-def parches(idx, r=4):                             # color mediano alrededor de unos puntos de la cara
-    return np.median(np.concatenate([FOTO[int(LF[i, 1]) - r:int(LF[i, 1]) + r, int(LF[i, 0]) - r:int(LF[i, 0]) + r].reshape(-1, 3) for i in idx]), 0)
-PIEL_F = parches([151, 108, 337, 50, 280, 117, 346])                                 # frente y mejillas
-PELO_F = np.median(FOTO[ZONAS == 1], 0) if (ZONAS == 1).sum() > 200 else None        # None = calvo
+def parches(idx, r=4, zona=None):                  # color mediano alrededor de unos puntos de la cara (solo de esa zona, si se pide)
+    caja = lambda a, i: a[int(LF[i, 1]) - r:int(LF[i, 1]) + r, int(LF[i, 0]) - r:int(LF[i, 0]) + r]
+    px = np.concatenate([caja(FOTO, i).reshape(-1, 3) for i in idx])
+    if zona is not None:
+        px = px[np.concatenate([caja(ZONAS, i).ravel() for i in idx]) == zona]
+        if len(px) < 40: return None
+    return np.median(px, 0)
+# Piel: frente y mejillas, pero solo donde la foto es piel de la cara (no casco, gorra ni flequillo); si no, la cara entre ojos y nariz.
+PIEL_F = parches([151, 108, 337, 50, 280, 117, 346], zona=3)
+if PIEL_F is None:
+    banda = np.zeros_like(ZONAS, bool); banda[int(LF[[33, 263], 1].mean()):int(LF[1, 1]), int(LF[[234, 454], 0].min()):int(LF[[234, 454], 0].max())] = True
+    PIEL_F = np.median(FOTO[banda & (ZONAS == 3)], 0)
+arriba = np.zeros_like(ZONAS, bool); arriba[:int(LF[[33, 263], 1].mean())] = True       # por encima de los ojos (la barba no cuenta)
+PELO_F = np.median(FOTO[ZONAS == 1], 0) if (arriba & (ZONAS == 1)).sum() > 0.05 * (ZONAS == 3).sum() else None   # None = calvo (o gorra/casco)
 BARBA_F = parches([152, 148, 176, 149, 150, 377, 400, 378, 379, 175])                # barbilla y mandíbula
 lum = lambda c: float(np.dot(c, [0.3, 0.59, 0.11]))
 CON_BARBA = lum(BARBA_F) < 0.75 * lum(PIEL_F)                                        # la mandíbula, más oscura que la piel
@@ -164,8 +174,10 @@ def pelo_oculto(P):                                # pelo en coronilla, lados y 
 
 if PELO_F is not None:                             # se empuja el cuero cabelludo hacia fuera hasta donde llega el pelo en la foto
     filas = np.where((ZONAS[:, TAM // 2 - 40:TAM // 2 + 40] == 1).any(1))[0]
-    tope_z = float((s_f * R_f @ np.array([LF[10, 0], LF[10, 2], -filas.min()]) + t_f)[2])
-    grosor = float(np.clip(tope_z - TOPE, 0.003, 0.04))
+    if len(filas):
+        tope_z = float((s_f * R_f @ np.array([LF[10, 0], LF[10, 2], -filas.min()]) + t_f)[2])
+        grosor = float(np.clip(tope_z - TOPE, 0.003, 0.04))
+    else: grosor = 0.003                           # gorra o casco: no se ve hasta dónde llega el pelo
     me = cuerpo.data
     V = np.array([tuple(v.co) for v in me.vertices], np.float32); Nn = np.array([tuple(v.normal) for v in me.vertices], np.float32)
     x, y = a_foto(V); vis = (mirando(Nn) > 0.35) & (x > 0) & (x < TAM) & (y > 0) & (y < TAM)
